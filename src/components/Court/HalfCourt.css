@@ -1,69 +1,73 @@
 .halfcourt {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 12px 8px;
+  width: min(560px, 92%);
 }
 
 .halfcourt__svg {
   width: 100%;
   height: auto;
   display: block;
-  background: #f3efe6;
-  border-radius: 4px;
+  background: transparent;
+  overflow: visible;
 }
 
 .halfcourt__floor {
-  fill: #f3efe6;
-  stroke: #2f2f2f;
-  stroke-width: 0.35;
+  fill: var(--court-floor);
+  stroke: var(--court-line);
+  stroke-width: 0.4;
+}
+
+.halfcourt__paint {
+  fill: var(--court-paint);
+  stroke: var(--court-line);
+  stroke-width: 0.28;
 }
 
 .halfcourt__mark {
   fill: none;
-  stroke: #2f2f2f;
+  stroke: var(--court-line);
   stroke-width: 0.28;
 }
 
-.halfcourt__mark.dashed {
-  stroke-dasharray: 1.2 0.8;
+.halfcourt__mark--subtle {
+  stroke: var(--court-line-muted);
+  stroke-width: 0.22;
+}
+
+.halfcourt__mark--dashed {
+  stroke-dasharray: 1.1 0.7;
+  stroke: var(--court-line-muted);
 }
 
 .halfcourt__rim {
   fill: none;
-  stroke: #c45c26;
-  stroke-width: 0.35;
+  stroke: var(--court-rim);
+  stroke-width: 0.4;
 }
 
 .halfcourt__backboard {
-  stroke: #2f2f2f;
-  stroke-width: 0.4;
+  stroke: var(--court-line-muted);
+  stroke-width: 0.45;
+  stroke-linecap: square;
 }
 
 .halfcourt__three {
   fill: none;
-  stroke: #1f4e79;
-  stroke-width: 0.32;
+  stroke: var(--secondary-blue);
+  stroke-width: 0.36;
 }
 
 .shot--make {
-  fill: #2a9d8f;
-  opacity: 0.82;
+  fill: var(--court-make);
+  opacity: 0.9;
 }
 
 .shot--miss line {
-  stroke: #e76f51;
-  stroke-width: 0.28;
+  stroke: var(--court-miss);
+  stroke-width: 0.3;
   stroke-linecap: round;
-  opacity: 0.8;
+  opacity: 0.88;
 }
 
 .density__cell {
-  fill: #1f4e79;
-}
-
-.halfcourt__caption {
-  margin: 8px 2px 0;
-  font-size: 0.8rem;
-  color: var(--muted);
+  fill: var(--secondary-indigo);
 }
