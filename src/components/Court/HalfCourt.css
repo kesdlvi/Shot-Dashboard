@@ -223,10 +223,6 @@
   }
 }
 
-.density__cell {
-  fill: var(--secondary-indigo);
-}
-
 .zone-heat__region {
   stroke: rgba(0, 0, 0, 0.55);
   stroke-width: 0.18;

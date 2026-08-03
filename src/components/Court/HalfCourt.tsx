@@ -7,7 +7,6 @@ import {
 } from "../../lib/court";
 import { useFiltersStore } from "../../store/filtersStore";
 import type { Shot } from "../../types/shot";
-import { DensityLayer } from "./DensityLayer";
 import { PassArrow } from "./PassArrow";
 import { ShotMarkers } from "./ShotMarkers";
 import { ZoneHeatmap } from "./ZoneHeatmap";
@@ -22,7 +21,6 @@ type Props = {
   shots: Shot[];
   /** Make+miss rate sample for the zone heatmap / report alignment. */
   rateShots?: Shot[];
-  showDensity: boolean;
   selectedShot: Shot | null;
   showZoneHeatmap?: boolean;
 };
@@ -30,7 +28,6 @@ type Props = {
 export function HalfCourt({
   shots,
   rateShots,
-  showDensity,
   selectedShot,
   showZoneHeatmap = false,
 }: Props) {
@@ -155,10 +152,6 @@ export function HalfCourt({
           <circle cx={hoopX} cy={0} r={0.75} className="halfcourt__rim" />
 
           <path d={threePointPath()} className="halfcourt__three" />
-
-          {showDensity && !selectedShot && !showZoneHeatmap && (
-            <DensityLayer shots={shots} />
-          )}
 
           {selectedShot && <PassArrow shot={selectedShot} />}
 

@@ -6,7 +6,6 @@ type FilterActions = {
   setShotValue: (shotValue: ShotValueFilter) => void;
   setShowMakes: (show: boolean) => void;
   setShowMisses: (show: boolean) => void;
-  setShowDensity: (show: boolean) => void;
   setContestLevel: (level: string) => void;
   setCatchAndShoot: (value: TriFilter) => void;
   setAssisted: (value: TriFilter) => void;
@@ -26,7 +25,6 @@ const initialFilters: FiltersState = {
   shotValue: "all",
   showMakes: true,
   showMisses: true,
-  showDensity: false,
   contestLevel: "ALL",
   catchAndShoot: "all",
   assisted: "yes",
@@ -46,7 +44,6 @@ export const useFiltersStore = create<StoreState & FilterActions>((set, get) => 
   setShotValue: (shotValue) => set(withClearedSelection({ shotValue })),
   setShowMakes: (showMakes) => set(withClearedSelection({ showMakes })),
   setShowMisses: (showMisses) => set(withClearedSelection({ showMisses })),
-  setShowDensity: (showDensity) => set({ showDensity }),
   setContestLevel: (contestLevel) => set(withClearedSelection({ contestLevel })),
   setCatchAndShoot: (catchAndShoot) => set(withClearedSelection({ catchAndShoot })),
   setAssisted: (assisted) => set(withClearedSelection({ assisted })),

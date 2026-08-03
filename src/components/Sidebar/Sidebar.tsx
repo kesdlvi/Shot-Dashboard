@@ -122,14 +122,6 @@ export function Sidebar({ shotTypes, contestLevels }: Props) {
           <>
             <section className="sidebar-card sidebar-card--context">
               <h2>Context</h2>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={filters.showDensity}
-                  onChange={(e) => filters.setShowDensity(e.target.checked)}
-                />
-                Density overlay
-              </label>
               <label className="field">
                 <span className="field__label">Contest</span>
                 <select

@@ -86,7 +86,6 @@ export default function App() {
               <HalfCourt
                 shots={data.filtered}
                 rateShots={data.rateShots}
-                showDensity={data.filters.showDensity}
                 selectedShot={data.selectedShot}
                 showZoneHeatmap={showReport}
               />

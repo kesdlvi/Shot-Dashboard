@@ -5,7 +5,6 @@ const baseFilters: FiltersState = {
   shotValue: "all",
   showMakes: true,
   showMisses: true,
-  showDensity: false,
   contestLevel: "ALL",
   catchAndShoot: "all",
   assisted: "all",

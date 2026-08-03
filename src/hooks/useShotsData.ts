@@ -21,7 +21,6 @@ export function useShotsData() {
       shotValue: s.shotValue,
       showMakes: s.showMakes,
       showMisses: s.showMisses,
-      showDensity: s.showDensity,
       contestLevel: s.contestLevel,
       catchAndShoot: s.catchAndShoot,
       assisted: s.assisted,

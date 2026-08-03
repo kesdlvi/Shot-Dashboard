@@ -81,7 +81,6 @@ export type FiltersState = {
   shotValue: ShotValueFilter;
   showMakes: boolean;
   showMisses: boolean;
-  showDensity: boolean;
   contestLevel: string; // "ALL" or specific
   catchAndShoot: TriFilter;
   assisted: TriFilter;
