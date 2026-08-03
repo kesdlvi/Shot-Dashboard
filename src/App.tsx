@@ -107,7 +107,7 @@ export default function App() {
           <div className="panel-overlay">
             <ShotDetailPanel
               shot={data.selectedShot}
-              playerShots={data.filtered}
+              playerShots={data.rateShots}
               teamShots={data.teamBaseline}
             />
           </div>

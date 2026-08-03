@@ -52,9 +52,9 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  --sidebar-width: 260px;
-  --panel-width: 320px;
-  --report-width: 640px;
+  --sidebar-width: clamp(240px, 22vw, 288px);
+  --panel-width: clamp(260px, 28vw, 320px);
+  --report-width: clamp(300px, 42vw, 640px);
 
   color-scheme: dark;
   font-family: var(--font-family);
@@ -78,7 +78,8 @@ body {
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100dvh;
+  height: 100%;
 }
 
 button,

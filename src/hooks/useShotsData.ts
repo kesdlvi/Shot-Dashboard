@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { filterContext, filterShots, filtersForRateStats } from "../lib/filterShots";
+import { filterShots, filtersForRateStats } from "../lib/filterShots";
 import { loadShots } from "../lib/parseShots";
 import { playerShotCounts } from "../lib/stats";
 import { useFiltersStore } from "../store/filtersStore";
@@ -73,7 +73,8 @@ export function useShotsData() {
     }
 
     const filtered = filterShots(state.shots, filters);
-    const rateShots = filterShots(state.shots, filtersForRateStats(filters));
+    const rateFilters = filtersForRateStats(filters);
+    const rateShots = filterShots(state.shots, rateFilters);
     const selectedShot =
       selectedShotId == null
         ? null
@@ -85,7 +86,7 @@ export function useShotsData() {
       contestLevels: [...new Set(state.shots.map((s) => s.contestLevel))].sort(),
       filtered,
       rateShots,
-      teamBaseline: filterContext(state.shots, filters),
+      teamBaseline: filterShots(state.shots, { ...rateFilters, player: "ALL" }),
       selectedShot,
     };
   }, [state, filters, selectedShotId]);

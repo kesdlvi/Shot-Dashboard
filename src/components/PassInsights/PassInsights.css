@@ -122,6 +122,12 @@
   overflow: auto;
 }
 
+@container report-panel (max-width: 420px) {
+  .pass-insights__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .insight-card {
   position: relative;
   background: var(--surface-2);

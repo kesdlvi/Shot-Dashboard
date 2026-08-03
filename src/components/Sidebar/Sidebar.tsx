@@ -35,22 +35,31 @@ export function Sidebar({ shotTypes, contestLevels }: Props) {
   const [complex, setComplex] = useState(false);
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${complex ? "sidebar--complex" : ""}`}>
       <header className="sidebar__header">
         <div className="sidebar__heading">
           <p className="sidebar__eyebrow">Filters</p>
           <h1 className="sidebar__title">Shot chart</h1>
         </div>
-        <button
-          type="button"
-          className={`sidebar__complexity ${complex ? "sidebar__complexity--on" : ""}`}
-          aria-pressed={complex}
-          aria-label={complex ? "Show simple filters" : "Show complex filters"}
-          title={complex ? "Simple filters" : "More filters"}
-          onClick={() => setComplex((v) => !v)}
-        >
-          <ComplexityIcon />
-        </button>
+        <div className="sidebar__actions">
+          <button
+            type="button"
+            className="sidebar__reset"
+            onClick={filters.resetFilters}
+          >
+            Reset
+          </button>
+          <button
+            type="button"
+            className={`sidebar__complexity ${complex ? "sidebar__complexity--on" : ""}`}
+            aria-pressed={complex}
+            aria-label={complex ? "Show simple filters" : "Show complex filters"}
+            title={complex ? "Simple filters" : "More filters"}
+            onClick={() => setComplex((v) => !v)}
+          >
+            <ComplexityIcon />
+          </button>
+        </div>
       </header>
 
       <nav className="sidebar__nav" aria-label="Filters">
@@ -122,39 +131,41 @@ export function Sidebar({ shotTypes, contestLevels }: Props) {
           <>
             <section className="sidebar-card sidebar-card--context">
               <h2>Context</h2>
-              <label className="field">
-                <span className="field__label">Contest</span>
-                <select
-                  value={filters.contestLevel}
-                  onChange={(e) => filters.setContestLevel(e.target.value)}
-                >
-                  <option value="ALL">All contests</option>
-                  {contestLevels.map((level) => (
-                    <option key={level} value={level}>
-                      {titleCase(level)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                <span className="field__label">Look</span>
-                <select
-                  value={filters.catchAndShoot}
-                  onChange={(e) =>
-                    filters.setCatchAndShoot(e.target.value as "all" | "yes" | "no")
-                  }
-                >
-                  <option value="all">All</option>
-                  <option value="yes">Spot-up</option>
-                  <option value="no">Off the dribble</option>
-                </select>
-              </label>
+              <div className="sidebar-card__body">
+                <label className="field">
+                  <span className="field__label">Contest</span>
+                  <select
+                    value={filters.contestLevel}
+                    onChange={(e) => filters.setContestLevel(e.target.value)}
+                  >
+                    <option value="ALL">All contests</option>
+                    {contestLevels.map((level) => (
+                      <option key={level} value={level}>
+                        {titleCase(level)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span className="field__label">Look</span>
+                  <select
+                    value={filters.catchAndShoot}
+                    onChange={(e) =>
+                      filters.setCatchAndShoot(e.target.value as "all" | "yes" | "no")
+                    }
+                  >
+                    <option value="all">All</option>
+                    <option value="yes">Spot-up</option>
+                    <option value="no">Off the dribble</option>
+                  </select>
+                </label>
+              </div>
             </section>
 
             <section className="sidebar-card sidebar-card--types">
               <h2>Shot types</h2>
               <p className="sidebar__hint">Leave all on to include every type</p>
-              <div className="chip-list">
+              <div className="sidebar-card__body chip-list">
                 {shotTypes.map((type) => {
                   const active =
                     filters.shotTypes.length === 0 ||
@@ -175,10 +186,6 @@ export function Sidebar({ shotTypes, contestLevels }: Props) {
           </>
         )}
       </nav>
-
-      <button type="button" className="sidebar__reset" onClick={filters.resetFilters}>
-        Reset
-      </button>
     </aside>
   );
 }
