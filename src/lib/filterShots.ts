@@ -18,7 +18,8 @@ export function filterShots(shots: Shot[], filters: FiltersState): Shot[] {
       return false;
     }
     if (!matchTri(filters.catchAndShoot, s.catchAndShoot)) return false;
-    if (!matchTri(filters.assisted, s.assisted)) return false;
+    // Assists only apply to makes — miss rows are never assisted in this data.
+    if (s.made && !matchTri(filters.assisted, s.assisted)) return false;
     if (filters.shotTypes.length > 0 && !filters.shotTypes.includes(s.shotType)) {
       return false;
     }

@@ -36,6 +36,9 @@ export type ShotZone =
   | "wing3"
   | "above_break3";
 
+/** Pass origin zone — same as shot zones, plus backcourt for passer_x >= 0 */
+export type PasserZone = ShotZone | "backcourt";
+
 /** Enriched shot used throughout the UI */
 export type Shot = {
   id: string;
@@ -60,6 +63,13 @@ export type Shot = {
   shotValue: ShotValue;
   dist: number;
   zone: ShotZone;
+  /** Passer / last-touch location when present in CSV */
+  passerX: number | null;
+  passerY: number | null;
+  hasPasser: boolean;
+  /** Distance from passer to shooter (ft); null if no passer */
+  passDistance: number | null;
+  passerZone: PasserZone | null;
 };
 
 export type ShotValueFilter = "all" | ShotValue;

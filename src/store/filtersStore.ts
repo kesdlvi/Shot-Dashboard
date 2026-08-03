@@ -13,6 +13,12 @@ type FilterActions = {
   setShotTypes: (types: string[]) => void;
   toggleShotType: (type: string, allTypes: string[]) => void;
   resetFilters: () => void;
+  selectShot: (id: string | null) => void;
+  clearSelection: () => void;
+};
+
+type StoreState = FiltersState & {
+  selectedShotId: string | null;
 };
 
 const initialFilters: FiltersState = {
@@ -23,35 +29,47 @@ const initialFilters: FiltersState = {
   showDensity: false,
   contestLevel: "ALL",
   catchAndShoot: "all",
-  assisted: "all",
+  assisted: "yes",
   shotTypes: [],
 };
 
-export const useFiltersStore = create<FiltersState & FilterActions>((set, get) => ({
-  ...initialFilters,
+/** Changing filters clears the selected shot so the arrow/detail stay in sync. */
+function withClearedSelection<T extends Partial<StoreState>>(patch: T): T & { selectedShotId: null } {
+  return { ...patch, selectedShotId: null };
+}
 
-  setPlayer: (player) => set({ player }),
-  setShotValue: (shotValue) => set({ shotValue }),
-  setShowMakes: (showMakes) => set({ showMakes }),
-  setShowMisses: (showMisses) => set({ showMisses }),
+export const useFiltersStore = create<StoreState & FilterActions>((set, get) => ({
+  ...initialFilters,
+  selectedShotId: null,
+
+  setPlayer: (player) => set(withClearedSelection({ player })),
+  setShotValue: (shotValue) => set(withClearedSelection({ shotValue })),
+  setShowMakes: (showMakes) => set(withClearedSelection({ showMakes })),
+  setShowMisses: (showMisses) => set(withClearedSelection({ showMisses })),
   setShowDensity: (showDensity) => set({ showDensity }),
-  setContestLevel: (contestLevel) => set({ contestLevel }),
-  setCatchAndShoot: (catchAndShoot) => set({ catchAndShoot }),
-  setAssisted: (assisted) => set({ assisted }),
-  setShotTypes: (shotTypes) => set({ shotTypes }),
+  setContestLevel: (contestLevel) => set(withClearedSelection({ contestLevel })),
+  setCatchAndShoot: (catchAndShoot) => set(withClearedSelection({ catchAndShoot })),
+  setAssisted: (assisted) => set(withClearedSelection({ assisted })),
+  setShotTypes: (shotTypes) => set(withClearedSelection({ shotTypes })),
 
   toggleShotType: (type, allTypes) => {
     const current = get().shotTypes;
-    // Empty means "all selected". First toggle narrows to all-except or just one.
     if (current.length === 0) {
-      set({ shotTypes: allTypes.filter((t) => t !== type) });
+      set(withClearedSelection({ shotTypes: allTypes.filter((t) => t !== type) }));
       return;
     }
     const next = current.includes(type)
       ? current.filter((t) => t !== type)
       : [...current, type];
-    set({ shotTypes: next.length === allTypes.length ? [] : next });
+    set(
+      withClearedSelection({
+        shotTypes: next.length === allTypes.length ? [] : next,
+      }),
+    );
   },
 
-  resetFilters: () => set({ ...initialFilters }),
+  resetFilters: () => set({ ...initialFilters, selectedShotId: null }),
+
+  selectShot: (id) => set({ selectedShotId: id }),
+  clearSelection: () => set({ selectedShotId: null }),
 }));

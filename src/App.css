@@ -3,6 +3,21 @@
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
   background: var(--background-2);
+  transition: grid-template-columns 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.shell--report-open {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.shell--report-open .sidebar {
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  border-right: none;
+  padding-left: 0;
+  padding-right: 0;
+  min-width: 0;
 }
 
 .shell--center {
@@ -43,6 +58,7 @@
 }
 
 .shell__main {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -50,14 +66,158 @@
 }
 
 .shell__content {
+  position: relative;
   flex: 1;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: var(--space-6);
+  transition: padding-right 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  overflow: auto;
+}
+
+/* Reserve space for the right rail so the court recenters clear of it */
+.shell__main--detail-open .shell__content {
+  padding-right: calc(var(--panel-width) + var(--space-6) * 2);
+}
+
+.shell__main--report-open .shell__content {
+  padding-right: calc(var(--report-width) + var(--space-6) * 2);
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  /* Nudge slightly left of true center */
+  transform: translateX(-18px);
+}
+
+.stage__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(720px, 96%);
+  transition: width 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.shell__main--detail-open .stage,
+.shell__main--report-open .stage {
+  transform: none;
+}
+
+.shell__main--report-open .stage__stack {
+  width: min(560px, 96%);
+  overflow: visible;
+}
+
+.report-toggle {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  z-index: 5;
+  border: 1px solid var(--border);
+  background: var(--background-1);
+  color: var(--black-80);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition:
+    right 0.4s cubic-bezier(0.32, 0.72, 0, 1),
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.report-toggle:hover {
+  background: var(--surface-2);
+  color: var(--foreground);
+}
+
+.shell__main--detail-open .report-toggle {
+  right: calc(var(--panel-width) + var(--space-5) * 2);
+}
+
+.panel-overlay {
+  --panel-width: 320px;
+  position: absolute;
+  top: var(--space-6);
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: 20;
+  width: var(--panel-width);
+  display: flex;
+  align-items: stretch;
+  pointer-events: none;
+  animation: detail-slide-in 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.panel-overlay--report {
+  width: var(--report-width);
+}
+
+.panel-overlay > * {
+  pointer-events: auto;
+  width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
+.panel-overlay--report > * {
+  height: 100%;
+  overflow: hidden;
+}
+
+@keyframes detail-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }
 
 @media (max-width: 960px) {
   .shell {
     grid-template-columns: 1fr;
+  }
+
+  .shell__main--detail-open .shell__content,
+  .shell__main--report-open .shell__content {
+    padding-right: var(--space-6);
+    padding-bottom: min(50vh, 480px);
+    transition: padding-bottom 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .shell__main--detail-open .report-toggle {
+    right: var(--space-5);
+  }
+
+  .panel-overlay {
+    top: auto;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-4);
+    width: auto;
+    max-height: min(48vh, 460px);
+    animation-name: detail-slide-up;
+  }
+}
+
+@keyframes detail-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

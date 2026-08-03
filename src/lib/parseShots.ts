@@ -1,5 +1,5 @@
 import Papa from "papaparse";
-import { isThreePointer, shotDistance, zoneForShot } from "./court";
+import { isThreePointer, passerZoneFor, shotDistance, zoneForShot } from "./court";
 import type { Shot, ShotCsvRow } from "../types/shot";
 
 function parseBool(value: string): boolean {
@@ -15,11 +15,24 @@ function parseNum(value: string): number {
   return n;
 }
 
+/** Empty / missing CSV cells become null instead of throwing. */
+function parseOptionalNum(value: string | undefined | null): number | null {
+  if (value == null) return null;
+  const trimmed = String(value).trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  return Number.isFinite(n) ? n : null;
+}
+
 function enrichRow(row: ShotCsvRow, index: number): Shot {
   const x = parseNum(row.x);
   const y = parseNum(row.y);
   const dist = shotDistance(x, y);
   const three = isThreePointer(x, y);
+
+  const passerX = parseOptionalNum(row.passer_x);
+  const passerY = parseOptionalNum(row.passer_y);
+  const hasPasser = passerX != null && passerY != null;
 
   return {
     id: `${row.shooter_id}-${index}`,
@@ -44,6 +57,11 @@ function enrichRow(row: ShotCsvRow, index: number): Shot {
     shotValue: three ? "3PT" : "2PT",
     dist,
     zone: zoneForShot(three, dist, y),
+    passerX,
+    passerY,
+    hasPasser,
+    passDistance: hasPasser ? Math.hypot(x - passerX!, y - passerY!) : null,
+    passerZone: hasPasser ? passerZoneFor(passerX!, passerY!) : null,
   };
 }
 

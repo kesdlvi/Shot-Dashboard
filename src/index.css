@@ -53,6 +53,8 @@
   --space-8: 32px;
 
   --sidebar-width: 260px;
+  --panel-width: 320px;
+  --report-width: 640px;
 
   color-scheme: dark;
   font-family: var(--font-family);

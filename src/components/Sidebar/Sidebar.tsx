@@ -1,48 +1,62 @@
+import { useState } from "react";
 import { useFiltersStore } from "../../store/filtersStore";
 import "./Sidebar.css";
 
 type Props = {
-  players: { name: string; count: number }[];
   shotTypes: string[];
   contestLevels: string[];
 };
 
-export function Sidebar({ players, shotTypes, contestLevels }: Props) {
+function titleCase(value: string): string {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
+function ComplexityIcon() {
+  return (
+    <svg
+      className="sidebar__complexity-icon"
+      viewBox="0 0 20 20"
+      width="16"
+      height="16"
+      aria-hidden="true"
+    >
+      <path
+        fill="currentColor"
+        d="M3 6.5h6.2a2.25 2.25 0 0 0 4.4 0H17a.75.75 0 0 0 0-1.5h-3.4a2.25 2.25 0 0 0-4.4 0H3a.75.75 0 0 0 0 1.5Zm0 8h3.4a2.25 2.25 0 0 0 4.4 0H17a.75.75 0 0 0 0-1.5H10.8a2.25 2.25 0 0 0-4.4 0H3a.75.75 0 0 0 0 1.5Z"
+      />
+    </svg>
+  );
+}
+
+export function Sidebar({ shotTypes, contestLevels }: Props) {
   const filters = useFiltersStore();
+  const [complex, setComplex] = useState(false);
 
   return (
     <aside className="sidebar">
-      <div className="sidebar__brand">
-        <span className="sidebar__logo" aria-hidden />
-        <div>
-          <strong>NBA Shots</strong>
-          <span>Spacing lab</span>
+      <header className="sidebar__header">
+        <div className="sidebar__heading">
+          <p className="sidebar__eyebrow">Filters</p>
+          <h1 className="sidebar__title">Shot chart</h1>
         </div>
-      </div>
+        <button
+          type="button"
+          className={`sidebar__complexity ${complex ? "sidebar__complexity--on" : ""}`}
+          aria-pressed={complex}
+          aria-label={complex ? "Show simple filters" : "Show complex filters"}
+          title={complex ? "Simple filters" : "More filters"}
+          onClick={() => setComplex((v) => !v)}
+        >
+          <ComplexityIcon />
+        </button>
+      </header>
 
       <nav className="sidebar__nav" aria-label="Filters">
-        <div className="sidebar__section">
-          <h2>Player</h2>
-          <label className="field">
-            <span className="field__label">Focus</span>
-            <select
-              value={filters.player}
-              onChange={(e) => filters.setPlayer(e.target.value)}
-            >
-              <option value="ALL">Team (all players)</option>
-              {players.map((p) => (
-                <option key={p.name} value={p.name}>
-                  {p.name} ({p.count})
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="sidebar__section">
-          <h2>Shot chart</h2>
-          <fieldset className="segmented">
-            <legend className="field__label">Value</legend>
+        <section className="sidebar-card sidebar-card--chart">
+          <h2>Value</h2>
+          <fieldset className="segmented" aria-label="Shot value">
             {(
               [
                 ["all", "All"],
@@ -62,102 +76,116 @@ export function Sidebar({ players, shotTypes, contestLevels }: Props) {
             ))}
           </fieldset>
 
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={filters.showMakes}
-              onChange={(e) => filters.setShowMakes(e.target.checked)}
-            />
-            Makes
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={filters.showMisses}
-              onChange={(e) => filters.setShowMisses(e.target.checked)}
-            />
-            Misses
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={filters.showDensity}
-              onChange={(e) => filters.setShowDensity(e.target.checked)}
-            />
-            Density overlay
-          </label>
-        </div>
-
-        <div className="sidebar__section">
-          <h2>Context</h2>
-          <label className="field">
-            <span className="field__label">Contest</span>
-            <select
-              value={filters.contestLevel}
-              onChange={(e) => filters.setContestLevel(e.target.value)}
+          <div className="sidebar__pills" role="group" aria-label="Outcome">
+            <button
+              type="button"
+              className={`sidebar-pill sidebar-pill--make ${filters.showMakes ? "sidebar-pill--on" : ""}`}
+              aria-pressed={filters.showMakes}
+              onClick={() => filters.setShowMakes(!filters.showMakes)}
             >
-              <option value="ALL">All contests</option>
-              {contestLevels.map((level) => (
-                <option key={level} value={level}>
-                  {level.replaceAll("_", " ")}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span className="field__label">Catch & shoot</span>
-            <select
-              value={filters.catchAndShoot}
-              onChange={(e) =>
-                filters.setCatchAndShoot(e.target.value as "all" | "yes" | "no")
-              }
+              Makes
+            </button>
+            <button
+              type="button"
+              className={`sidebar-pill sidebar-pill--miss ${filters.showMisses ? "sidebar-pill--on" : ""}`}
+              aria-pressed={filters.showMisses}
+              onClick={() => filters.setShowMisses(!filters.showMisses)}
             >
-              <option value="all">All</option>
-              <option value="yes">Catch & shoot only</option>
-              <option value="no">Off dribble only</option>
-            </select>
-          </label>
-
-          <label className="field">
-            <span className="field__label">Assisted</span>
-            <select
-              value={filters.assisted}
-              onChange={(e) =>
-                filters.setAssisted(e.target.value as "all" | "yes" | "no")
-              }
-            >
-              <option value="all">All</option>
-              <option value="yes">Assisted only</option>
-              <option value="no">Unassisted only</option>
-            </select>
-          </label>
-        </div>
-
-        <div className="sidebar__section">
-          <h2>Shot types</h2>
-          <p className="sidebar__hint">Leave all on to include every type</p>
-          <div className="chip-list">
-            {shotTypes.map((type) => {
-              const active =
-                filters.shotTypes.length === 0 || filters.shotTypes.includes(type);
-              return (
-                <button
-                  key={type}
-                  type="button"
-                  className={`chip ${active ? "chip--on" : ""}`}
-                  onClick={() => filters.toggleShotType(type, shotTypes)}
-                >
-                  {type}
-                </button>
-              );
-            })}
+              Misses
+            </button>
           </div>
-        </div>
+        </section>
+
+        {filters.showMakes && (
+          <section className="sidebar-card sidebar-card--passes">
+            <h2>Passes</h2>
+            <label className="field">
+              <select
+                value={filters.assisted}
+                onChange={(e) =>
+                  filters.setAssisted(e.target.value as "all" | "yes" | "no")
+                }
+                aria-label="Pass filter"
+              >
+                <option value="yes">Assists only</option>
+                <option value="all">All with passer</option>
+                <option value="no">No assist</option>
+              </select>
+            </label>
+            <p className="sidebar__hint">
+              Default is credited assists. “All” includes last-touch passes.
+            </p>
+          </section>
+        )}
+
+        {complex && (
+          <>
+            <section className="sidebar-card sidebar-card--context">
+              <h2>Context</h2>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={filters.showDensity}
+                  onChange={(e) => filters.setShowDensity(e.target.checked)}
+                />
+                Density overlay
+              </label>
+              <label className="field">
+                <span className="field__label">Contest</span>
+                <select
+                  value={filters.contestLevel}
+                  onChange={(e) => filters.setContestLevel(e.target.value)}
+                >
+                  <option value="ALL">All contests</option>
+                  {contestLevels.map((level) => (
+                    <option key={level} value={level}>
+                      {titleCase(level)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span className="field__label">Look</span>
+                <select
+                  value={filters.catchAndShoot}
+                  onChange={(e) =>
+                    filters.setCatchAndShoot(e.target.value as "all" | "yes" | "no")
+                  }
+                >
+                  <option value="all">All</option>
+                  <option value="yes">Spot-up</option>
+                  <option value="no">Off the dribble</option>
+                </select>
+              </label>
+            </section>
+
+            <section className="sidebar-card sidebar-card--types">
+              <h2>Shot types</h2>
+              <p className="sidebar__hint">Leave all on to include every type</p>
+              <div className="chip-list">
+                {shotTypes.map((type) => {
+                  const active =
+                    filters.shotTypes.length === 0 ||
+                    filters.shotTypes.includes(type);
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      className={`chip ${active ? "chip--on" : ""}`}
+                      onClick={() => filters.toggleShotType(type, shotTypes)}
+                    >
+                      {titleCase(type)}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </>
+        )}
       </nav>
 
       <button type="button" className="sidebar__reset" onClick={filters.resetFilters}>
-        Reset filters
+        Reset
       </button>
     </aside>
   );
