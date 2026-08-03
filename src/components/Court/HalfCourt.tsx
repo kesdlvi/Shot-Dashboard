@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import {
   BASKET_X,
   HALF_LENGTH,
@@ -14,9 +14,14 @@ import { ZoneHeatmap } from "./ZoneHeatmap";
 import "./HalfCourt.css";
 
 const HINT_KEY = "nba-shots-click-hint-dismissed";
+/** Stable pad so toggling heatmap does not relayout the whole SVG. */
+const VIEW_PAD = 4;
 
 type Props = {
+  /** Make/miss markers (chart view). */
   shots: Shot[];
+  /** Make+miss rate sample for the zone heatmap / report alignment. */
+  rateShots?: Shot[];
   showDensity: boolean;
   selectedShot: Shot | null;
   showZoneHeatmap?: boolean;
@@ -24,6 +29,7 @@ type Props = {
 
 export function HalfCourt({
   shots,
+  rateShots,
   showDensity,
   selectedShot,
   showZoneHeatmap = false,
@@ -31,6 +37,9 @@ export function HalfCourt({
   const selectShot = useFiltersStore((s) => s.selectShot);
   const clearSelection = useFiltersStore((s) => s.clearSelection);
   const [showHint, setShowHint] = useState(false);
+  // Defer painting markers until after heatmap/layout work finishes.
+  const [showMarkers, setShowMarkers] = useState(!showZoneHeatmap);
+  const heatShots = rateShots ?? shots;
 
   useEffect(() => {
     try {
@@ -51,11 +60,26 @@ export function HalfCourt({
     }
   }, [selectedShot, showHint]);
 
-  const pad = showZoneHeatmap ? 7 : 1.5;
-  const viewX = -HALF_WIDTH - pad;
-  const viewY = -HALF_LENGTH - pad;
-  const viewW = HALF_WIDTH * 2 + pad * 2;
-  const viewH = HALF_LENGTH + pad * 2;
+  useEffect(() => {
+    if (showZoneHeatmap) {
+      setShowMarkers(false);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (cancelled) return;
+      startTransition(() => setShowMarkers(true));
+    }, 40);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [showZoneHeatmap]);
+
+  const viewX = -HALF_WIDTH - VIEW_PAD;
+  const viewY = -HALF_LENGTH - VIEW_PAD;
+  const viewW = HALF_WIDTH * 2 + VIEW_PAD * 2;
+  const viewH = HALF_LENGTH + VIEW_PAD * 2;
   const paintDepth = 19;
   const paintHalf = 8;
   const ftLineX = -HALF_LENGTH + paintDepth;
@@ -83,7 +107,7 @@ export function HalfCourt({
             className="halfcourt__floor"
           />
 
-          {showZoneHeatmap && <ZoneHeatmap shots={shots} layer="fills" />}
+          {showZoneHeatmap && <ZoneHeatmap shots={heatShots} layer="fills" />}
 
           <line
             x1={0}
@@ -105,18 +129,16 @@ export function HalfCourt({
             }
           />
 
-          {!showZoneHeatmap && (
-            <>
-              <path
-                d={`M ${ftLineX} ${-paintHalf} A 6 6 0 0 1 ${ftLineX} ${paintHalf}`}
-                className="halfcourt__mark"
-              />
-              <path
-                d={`M ${ftLineX} ${-paintHalf} A 6 6 0 0 0 ${ftLineX} ${paintHalf}`}
-                className="halfcourt__mark halfcourt__mark--dashed"
-              />
-            </>
-          )}
+          <g className={showZoneHeatmap ? "halfcourt__ft-hidden" : undefined}>
+            <path
+              d={`M ${ftLineX} ${-paintHalf} A 6 6 0 0 1 ${ftLineX} ${paintHalf}`}
+              className="halfcourt__mark"
+            />
+            <path
+              d={`M ${ftLineX} ${-paintHalf} A 6 6 0 0 0 ${ftLineX} ${paintHalf}`}
+              className="halfcourt__mark halfcourt__mark--dashed"
+            />
+          </g>
 
           <path
             d={`M ${hoopX} -4 A 4 4 0 0 1 ${hoopX} 4`}
@@ -140,7 +162,7 @@ export function HalfCourt({
 
           {selectedShot && <PassArrow shot={selectedShot} />}
 
-          {!showZoneHeatmap && (
+          {showMarkers && (
             <ShotMarkers
               shots={shots}
               selectedShotId={selectedShot?.id ?? null}
@@ -148,8 +170,7 @@ export function HalfCourt({
             />
           )}
 
-          {/* Labels last so FG% text is never covered by court lines */}
-          {showZoneHeatmap && <ZoneHeatmap shots={shots} layer="labels" />}
+          {showZoneHeatmap && <ZoneHeatmap shots={heatShots} layer="labels" />}
         </g>
       </svg>
 

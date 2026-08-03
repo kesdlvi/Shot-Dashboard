@@ -27,6 +27,19 @@ export function filterShots(shots: Shot[], filters: FiltersState): Shot[] {
   });
 }
 
+/**
+ * Filters for FG% / heatmap / scouting report.
+ * Always both outcomes; never asymmetric assist filtering.
+ */
+export function filtersForRateStats(filters: FiltersState): FiltersState {
+  return {
+    ...filters,
+    showMakes: true,
+    showMisses: true,
+    assisted: "all",
+  };
+}
+
 /** Context filters only (no player / make-miss), for fair team baselines. */
 export function filterContext(shots: Shot[], filters: FiltersState): Shot[] {
   return shots.filter((s) => {
@@ -36,7 +49,8 @@ export function filterContext(shots: Shot[], filters: FiltersState): Shot[] {
       return false;
     }
     if (!matchTri(filters.catchAndShoot, s.catchAndShoot)) return false;
-    if (!matchTri(filters.assisted, s.assisted)) return false;
+    // Assists only apply to makes — same rule as filterShots.
+    if (s.made && !matchTri(filters.assisted, s.assisted)) return false;
     if (filters.shotTypes.length > 0 && !filters.shotTypes.includes(s.shotType)) {
       return false;
     }

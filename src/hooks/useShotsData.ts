@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
-import { filterContext, filterShots } from "../lib/filterShots";
+import { filterContext, filterShots, filtersForRateStats } from "../lib/filterShots";
 import { loadShots } from "../lib/parseShots";
 import { playerShotCounts } from "../lib/stats";
 import { useFiltersStore } from "../store/filtersStore";
@@ -74,12 +74,7 @@ export function useShotsData() {
     }
 
     const filtered = filterShots(state.shots, filters);
-    // FG% / heatmap / scouting report always use makes + misses
-    const rateShots = filterShots(state.shots, {
-      ...filters,
-      showMakes: true,
-      showMisses: true,
-    });
+    const rateShots = filterShots(state.shots, filtersForRateStats(filters));
     const selectedShot =
       selectedShotId == null
         ? null

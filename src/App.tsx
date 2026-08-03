@@ -84,7 +84,8 @@ export default function App() {
             <div className="stage__stack">
               <PlayerSelect players={data.players} />
               <HalfCourt
-                shots={showReport ? data.rateShots : data.filtered}
+                shots={data.filtered}
+                rateShots={data.rateShots}
                 showDensity={data.filters.showDensity}
                 selectedShot={data.selectedShot}
                 showZoneHeatmap={showReport}

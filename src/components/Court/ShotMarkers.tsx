@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import type { Shot } from "../../types/shot";
 
 type Props = {
@@ -6,17 +7,16 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
-export function ShotMarkers({ shots, selectedShotId, onSelect }: Props) {
+function ShotMarkersImpl({ shots, selectedShotId, onSelect }: Props) {
   const max = 2500;
-  const sampled =
-    shots.length <= max
-      ? shots
-      : shots.filter((_, i) => i % Math.ceil(shots.length / max) === 0).slice(0, max);
-
-  // Focus mode: only the selected shot remains on the court
-  const visible = selectedShotId
-    ? shots.filter((s) => s.id === selectedShotId)
-    : sampled;
+  const visible = useMemo(() => {
+    if (selectedShotId) {
+      return shots.filter((s) => s.id === selectedShotId);
+    }
+    if (shots.length <= max) return shots;
+    const step = Math.ceil(shots.length / max);
+    return shots.filter((_, i) => i % step === 0).slice(0, max);
+  }, [shots, selectedShotId]);
 
   return (
     <g className={`shot-markers ${selectedShotId ? "shot-markers--focus" : ""}`}>
@@ -38,7 +38,7 @@ export function ShotMarkers({ shots, selectedShotId, onSelect }: Props) {
             className={className}
             transform={`translate(${shot.x} ${shot.y})`}
             role="button"
-            tabIndex={0}
+            tabIndex={selected ? 0 : -1}
             aria-label={label}
             aria-pressed={selected}
             onClick={(e) => {
@@ -53,23 +53,23 @@ export function ShotMarkers({ shots, selectedShotId, onSelect }: Props) {
               }
             }}
           >
-            <circle r={1.25} className="shot__hit" />
             <title>{label}</title>
-            <circle r={1.05} className="shot__halo" />
-
-            <g className="shot__visual">
-              {shot.made ? (
-                <circle r={0.55} className="shot__glyph" />
-              ) : (
-                <>
-                  <line x1={-0.65} y1={-0.65} x2={0.65} y2={0.65} className="shot__glyph-line" />
-                  <line x1={-0.65} y1={0.65} x2={0.65} y2={-0.65} className="shot__glyph-line" />
-                </>
-              )}
-            </g>
+            {/* Hit target first (under glyph) */}
+            <circle r={1.2} className="shot__hit" />
+            {selected && <circle r={1.05} className="shot__halo" />}
+            {shot.made ? (
+              <circle r={0.55} className="shot__glyph" />
+            ) : (
+              <path
+                d="M-0.65 -0.65 L0.65 0.65 M-0.65 0.65 L0.65 -0.65"
+                className="shot__glyph-line"
+              />
+            )}
           </g>
         );
       })}
     </g>
   );
 }
+
+export const ShotMarkers = memo(ShotMarkersImpl);
